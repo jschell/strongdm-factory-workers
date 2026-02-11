@@ -1,0 +1,41 @@
+[project]
+name = "strongdm-factory-workers"
+version = "0.1.0"
+description = "Collection of factory workers for software development tasks"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "openai>=1.0.0",
+    "anthropic>=0.20.0",
+    "google-generativeai>=0.3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "pyright",
+    "ruff",
+    "pre-commit",
+]
+
+[project.scripts]
+pyramid = "pyramid_summaries.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["unified_llm", "pyramid_summaries"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = []
+
+[tool.pyright]
+pythonVersion = "3.10"
