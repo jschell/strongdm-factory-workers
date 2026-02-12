@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd:*)",
+      "mcp__MCP_DOCKER__fetch"
+    ]
+  }
+}

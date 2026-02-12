@@ -1,6 +1,7 @@
-import openai
 import os
 from typing import Iterator
+
+import openai
 
 from ..types import Completion, CompletionChunk, Request
 from .base import Provider

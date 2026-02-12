@@ -7,6 +7,9 @@ from ..types import Completion, CompletionChunk, Request
 class Provider(ABC):
     """Abstract base class for LLM providers."""
 
+    supports_streaming: bool = True
+    """Whether this provider supports true HTTP streaming. Subprocess-based providers set this to False."""
+
     @abstractmethod
     def complete(self, request: Request) -> Completion:
         """Generate a blocking completion."""

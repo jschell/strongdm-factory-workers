@@ -1,44 +1,15 @@
 import os
-from typing import Iterator, Protocol
+from typing import Iterator
 
+from .middleware.logging import Middleware
 from .providers.anthropic import AnthropicProvider
+from .providers.base import Provider
 from .providers.google import GoogleProvider
+from .providers.groq import GroqProvider
+from .providers.ollama import OllamaProvider
 from .providers.openai import OpenAIProvider
+from .providers.xai import XAIProvider
 from .types import Completion, CompletionChunk, Message, Request
-
-
-class Middleware(Protocol):
-    """Protocol for middleware that wraps LLM requests."""
-
-    def before_request(self, request: Request) -> Request:
-        """Called before sending request to provider."""
-        ...
-
-    def after_response(self, response: Completion) -> Completion:
-        """Called after receiving response from provider."""
-        ...
-
-
-class Provider(Protocol):
-    """Protocol for LLM providers."""
-
-    @property
-    def supports_streaming(self) -> bool:
-        """Whether provider supports true streaming."""
-        ...
-
-    @property
-    def is_available(self) -> bool:
-        """Whether provider is configured and available."""
-        ...
-
-    def complete(self, request: Request) -> Completion:
-        """Generate a blocking completion."""
-        ...
-
-    def stream(self, request: Request) -> Iterator[CompletionChunk]:
-        """Generate a streaming completion."""
-        ...
 
 
 class Client:
@@ -64,45 +35,33 @@ class Client:
 
     def __init__(
         self,
-        providers: dict,
-        middleware: list | None = None,
+        providers: dict[str, Provider],
+        middleware: list[Middleware] | None = None,
     ) -> None:
         self.providers = providers
-        self.middleware = middleware or []
+        self.middleware: list[Middleware] = middleware or []
 
     @classmethod
-    def from_env(cls, middleware: list | None = None) -> "Client":
+    def from_env(cls, middleware: list[Middleware] | None = None) -> "Client":
         """Create a client from environment variables."""
         providers = {}
 
         if os.getenv("OPENAI_API_KEY"):
-            from .providers.openai import OpenAIProvider
-
             providers["openai"] = OpenAIProvider()
 
         if os.getenv("ANTHROPIC_API_KEY"):
-            from .providers.anthropic import AnthropicProvider
-
             providers["anthropic"] = AnthropicProvider()
 
         if os.getenv("GOOGLE_API_KEY"):
-            from .providers.google import GoogleProvider
-
             providers["google"] = GoogleProvider()
 
         if os.getenv("GROQ_API_KEY"):
-            from .providers.groq import GroqProvider
-
             providers["groq"] = GroqProvider()
 
         if os.getenv("XAI_API_KEY"):
-            from .providers.xai import XAIProvider
-
             providers["xai"] = XAIProvider()
 
         if os.getenv("OLLAMA_API_KEY"):
-            from .providers.ollama import OllamaProvider
-
             providers["ollama"] = OllamaProvider()
 
         return cls(providers, middleware)
@@ -129,6 +88,11 @@ class Client:
     ) -> Iterator[CompletionChunk]:
         """Generate a streaming completion."""
         request = Request(model=model, messages=messages, **kwargs)
+
+        for mw in self.middleware:
+            if hasattr(mw, "before_request"):
+                request = mw.before_request(request)
+
         provider = self._get_provider(model)
         yield from provider.stream(request)
 

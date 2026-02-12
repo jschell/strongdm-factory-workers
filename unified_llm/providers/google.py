@@ -94,8 +94,4 @@ class GoogleProvider(Provider):
 
     def is_available(self) -> bool:
         """Check if Google API key is configured."""
-        try:
-            model = self.genai.GenerativeModel("gemini-1.5-flash")
-            return True
-        except Exception:
-            return False
+        return os.getenv("GOOGLE_API_KEY") is not None

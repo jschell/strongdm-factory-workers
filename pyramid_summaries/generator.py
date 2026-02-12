@@ -1,3 +1,5 @@
+from typing import Iterator
+
 from unified_llm import Client, Message
 
 
@@ -32,8 +34,8 @@ class PyramidGenerator:
 
     def generate_pyramid_streaming(
         self, code: str, word_counts: list[int] | None = None
-    ) -> None:
-        """Generate and print pyramid summaries with streaming output."""
+    ) -> Iterator[tuple[int, str]]:
+        """Yield (word_count, chunk_text) tuples for each streaming chunk across all pyramid levels."""
         if word_counts is None:
             word_counts = [4, 8, 16, 32, 64]
 
@@ -43,7 +45,5 @@ class PyramidGenerator:
                 Message("user", f"Summarize in exactly {word_count} words:\n{code}"),
             ]
 
-            print(f"\n{word_count} words: ", end="", flush=True)
             for chunk in self.client.stream(self.model, messages, temperature=0.3):
-                print(chunk.content, end="", flush=True)
-            print()
+                yield word_count, chunk.content

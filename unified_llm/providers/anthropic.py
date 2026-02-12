@@ -1,11 +1,9 @@
-# In unified_llm/providers/anthropic.py
-"""
-Anthropic LLM provider - supports Claude 4.6, Sonnet 4.5, and Haiku 4.5
-"""
+"""Anthropic LLM provider - supports Claude 4.6, Sonnet 4.5, and Haiku 4.5."""
 
-import anthropic
 import os
 from typing import Iterator
+
+import anthropic
 
 from ..types import Completion, CompletionChunk, Request
 from .base import Provider

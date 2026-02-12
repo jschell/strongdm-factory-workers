@@ -42,7 +42,16 @@ def main() -> None:
         generator = PyramidGenerator(model=args.model)
 
         if args.stream:
-            generator.generate_pyramid_streaming(code, args.words)
+            current_word_count: int | None = None
+            for word_count, chunk in generator.generate_pyramid_streaming(code, args.words):
+                if word_count != current_word_count:
+                    if current_word_count is not None:
+                        print()
+                    print(f"\n{word_count} words: ", end="", flush=True)
+                    current_word_count = word_count
+                print(chunk, end="", flush=True)
+            if current_word_count is not None:
+                print()
         else:
             pyramid = generator.generate_pyramid(code, args.words)
 
